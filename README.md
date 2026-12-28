@@ -12,15 +12,17 @@ It is three things in one small package:
 - **A tool server** (`toone-connector mcp`) for any MCP client.
 - **A command line** (`toone-connector status`, `start`, …) for a terminal.
 
-> **Status: 0.2.** Reading, starting, answering, pausing, continuing and cancelling work with the released Toone (1.0.82, Direct edition, macOS), and are confirmed against live runs of a harmless test routine (`pnpm e2e:live`). **Pairing, making a routine and starting an Explore setup need a Toone newer than 1.0.82.** With 1.0.82 the connector connects without pairing and says so in every answer, `toone_make_routine` answers that this Toone cannot do it yet, and `toone_install` shows the listing page. Those three were tried against a development build of Toone, not a released one. Not yet tested: routines with sub-routines, automatic (script) steps, several workspaces at once, and any client other than the test client and Claude Code.
+Want Toone in Claude on the web or your phone? Use the [online connector](https://trytoone.com/en/claude) instead. It needs Toone Pro. This package is for Claude Code and other programs on your Mac.
+
+> **Status: 0.2.** Needs Toone for Mac 1.0.90 or later. Not yet tested: routines with sub-routines, automatic (script) steps, several workspaces at once, and any client other than the test client and Claude Code.
 
 ## What you need
 
-- A Mac with the Toone app open, **Direct edition** (the download from [trytoone.com](https://trytoone.com/en)). The App Store edition does not accept outside connections, so the connector cannot reach it.
+- A Mac with the Toone app open, version 1.0.90 or later, **Direct edition** (the [download from trytoone.com](https://trytoone.com/en/downloads)). Toone for Windows doesn't work with it yet. The App Store edition does not accept outside connections, so the connector cannot reach it.
 - Node.js 20 or newer.
-- With a Toone that can pair, you allow the connector in Toone the first time (see [Pairing](#pairing)).
+- You allow the connector in Toone the first time (see [Pairing](#pairing)).
 
-Everything goes through the Toone app on the same Mac. Nothing works with the app closed, and nothing works from claude.ai on the web or a phone. The one exception is searching Explore, which reads Toone's public library over the internet.
+Everything goes through the Toone app on the same Mac. Nothing works with the app closed. The one exception is searching Explore, which reads Toone's public library over the internet.
 
 ## Use it in Claude Code
 
@@ -89,7 +91,7 @@ toone-connector install LISTING_ID     # asks first; you finish in Toone
 
 Answers are short on purpose. A run that is 80,000 characters inside Toone comes back as about 2,000.
 
-`toone_explore` reads Toone's public Explore library (the one the app and trytoone.com show) over the internet; only your search words or a listing id are sent. Listings are written by other people, so read them as such. `toone_install` asks you first, naming the listing, the project open in Toone, whether it comes with code files and what setup will ask for. For a routine, Toone then starts its own setup conversation and shows an "Open" notice; its assistant asks you there about code files and inputs, and nothing is installed until you finish. The connector never answers those questions. A bundle has no setup conversation, so Toone shows its Explore page instead and you press "Use this bundle" there. A Toone too old to start setup for the connector gets the listing page, as before; the answer says which of the two happened.
+`toone_explore` reads Toone's public Explore library (the one the app and trytoone.com show) over the internet; only your search words or a listing id are sent. Listings are written by other people, so read them as such. `toone_install` asks you first, naming the listing, the project open in Toone, whether it comes with code files and what setup will ask for. For a routine, Toone then starts its own setup conversation and shows an "Open" notice; its assistant asks you there about code files and inputs, and nothing is installed until you finish. The connector never answers those questions. A bundle has no setup conversation, so Toone shows its Explore page instead and you press "Use this bundle" there.
 
 When the connector is paired, Toone does not tell it where the app is installed, so Toone shows an "Open" notice for the page rather than the connector opening it. The same happens whenever Toone will not say where it runs from. Where Toone cannot show the notice either, the answer says where to find the listing in Explore.
 
@@ -107,7 +109,7 @@ From then on Toone checks the key on every connection, and the connector checks 
 
 From Claude, the first tool call answers "Toone is asking you to allow this connector … code 482913"; allow it in Toone and ask again. If you decline, the connector stops asking; run `toone-connector pair` to try again. `toone-connector pair --read-only` suggests read only; `toone-connector unpair` forgets the key on this Mac (revoke it in Toone too).
 
-Against a Toone version from before pairing, the connector connects without pairing, as 0.1 did, and every answer says the connection is not paired. If Toone is set to **Only allow paired apps to connect**, an unpaired connector is refused and told to run `toone-connector pair`.
+If Toone is set to **Only allow paired apps to connect**, an unpaired connector is refused and told to run `toone-connector pair`.
 
 ## How confirmation works
 
@@ -121,7 +123,7 @@ Pause, continue and cancel are applied by Toone a moment after it accepts them. 
 
 ## How it is built
 
-Ports and adapters, checked by [Zoner](https://github.com/io-hexagonal/zoner) on every `pnpm verify`:
+Ports and adapters, checked on every `pnpm verify`:
 
 ```
 src/
@@ -142,7 +144,7 @@ plugin/                      the Claude Code plugin (manifest, skills, bundled s
 ```sh
 pnpm verify   # types, unit tests, architecture check, build
 pnpm e2e      # 23 checks against the running Toone app; never confirms an action.
-              # With a Toone that can pair and no pairing yet, Toone shows its pairing prompt: pair first
+              # Without a pairing, Toone shows its pairing prompt: pair first
 pnpm e2e:live "Connector E2E (safe to delete)" --workspace NAME
               # confirms real actions on ONE named routine; refuses to run without one
 ```
@@ -153,12 +155,12 @@ pnpm e2e:live "Connector E2E (safe to delete)" --workspace NAME
 
 These are in the Toone app, not the connector:
 
-- **Pausing right as a step starts or ends can break the run** (seen on Toone 1.0.82). Paused within a second or two of a step starting, the step failed after Continue. Paused just after a step finished, Continue was refused and the run stayed paused until cancelled. The connector reports both instead of claiming success. Pausing while a step is under way works.
+- **Pausing right after a step ends can leave a run stuck** (seen on Toone 1.0.82, not retested since). Continue was refused and the run stayed paused until cancelled. The connector reports it instead of claiming success.
 - **Runs started from the connector report back into its conversation in Toone.** Toone posts each pause, wait and finish there, and its own assistant replies to each one, which uses a model turn.
 
 ## Not yet
 
-Notes for a routine (the Toone app does not offer them to connectors yet), answering the questions Toone asks while it drafts a routine or sets one up (answer them in Toone), the Continue or Finish question a routine can ask at the end of a run (answer it in Toone for now), triggers from other apps, phone notifications, and use from claude.ai or the phone (that needs a hosted connector).
+Notes for a routine (the Toone app does not offer them to connectors yet), answering the questions Toone asks while it drafts a routine or sets one up (answer them in Toone), the Continue or Finish question a routine can ask at the end of a run (answer it in Toone for now), triggers from other apps and phone notifications.
 
 ## Licence
 
