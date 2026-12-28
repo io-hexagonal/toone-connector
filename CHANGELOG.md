@@ -2,6 +2,12 @@
 
 All notable changes to the Toone connector. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The documents say what you need today: Toone for Mac 1.0.90 or later. They point to the [online connector](https://trytoone.com/en/claude) for Claude on the web or your phone.
+
 ## [0.2.1] - 2026-11-24
 
 The repository moved to the Hexagonal organisation.

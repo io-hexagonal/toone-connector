@@ -18,7 +18,7 @@ To search Explore it also reads Toone's public catalog over HTTPS (`api.trytoone
 
 - **Confirmation before every action.** Starting, pausing, continuing, cancelling, answering, making a routine and installing each ask the person through the MCP client's own prompt. A "no", an unticked box or a client that cannot ask means nothing is sent to Toone (`pnpm e2e`, every release).
 - **Actions against live runs.** With a "yes", each action was confirmed end to end against live runs of a harmless test routine on one Mac: start, answer a waiting input, pause, continue, cancel, and read the final states back (`pnpm e2e:live`). The confirmation names the routine for start, pause, continue, cancel and answer.
-- **Pairing, making a routine and starting setup** are tested against a stand-in for the app (started, already started, plan limit, read-only refusal, bundle and older-app fallbacks) and were tried by hand against a development build of Toone. They need a Toone newer than 1.0.82, which is not released yet.
+- **Pairing, making a routine and starting setup** are tested against a stand-in for the app (started, already started, plan limit, read-only refusal, bundle and older-app fallbacks) and were tried by hand against a development build of Toone. They need Toone for Mac 1.0.90 or later.
 - **Not tested:** an approved pairing end to end against a released Toone, routines with sub-routines, steps held after a failure, automatic (script) steps, several workspaces at once, and MCP clients other than the test client and Claude Code. Treat those as unverified.
 
 ## Known limits
